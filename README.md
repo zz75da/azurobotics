@@ -6,7 +6,7 @@
 ## Statut du projet
 
 - **Décembre 2026 : l'environnement Azure de démonstration est en cours d'arrêt** pour supprimer ses coûts (environ 5 €/mois, surtout le registre de conteneurs). Les workflows `Deploy` et `Retrain` sont désactivés.
-- L'architecture complète est **redéployable à l'identique** depuis le tag [`v1.1`](https://github.com/zz75da/azurobotics/releases/tag/v1.1) : voir le [runbook d'arrêt et de redéploiement](docs/runbook-teardown-redeploy.md). L'historique MLflow, le modèle de référence Azure ML et les métadonnées des ressources sont sauvegardés hors du dépôt.
+- L'architecture complète est **redéployable à l'identique** depuis le tag [`v1.2`](https://github.com/zz75da/azurobotics/releases/tag/v1.2) : voir le [runbook d'arrêt et de redéploiement](docs/runbook-teardown-redeploy.md). L'historique MLflow, le modèle de référence Azure ML et les métadonnées des ressources sont sauvegardés hors du dépôt.
 - Des **vidéos de démonstration** en français et en anglais montrent l'environnement en fonctionnement : TODO(Zobir).
 - Ce qui n'a pas été réalisé est listé dans [Non réalisé](#non-réalisé).
 
