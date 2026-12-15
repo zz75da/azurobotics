@@ -43,6 +43,18 @@ def synthetic_ai4i(rows: int = 1500, seed: int = 7) -> str:
     return output.getvalue()
 
 
+@pytest.fixture(autouse=True)
+def _no_leftover_mlflow_run(tmp_path, monkeypatch):
+    """The components log without start_run (Azure ML owns the run there); locally MLflow then opens
+    an implicit run. Log to a temporary store and end that run so later tests can start their own."""
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", (tmp_path / "mlruns").as_uri())
+    yield
+    import mlflow
+
+    while mlflow.active_run():
+        mlflow.end_run()
+
+
 @pytest.fixture(scope="module")
 def prepared(tmp_path_factory):
     folder = tmp_path_factory.mktemp("prepared")
