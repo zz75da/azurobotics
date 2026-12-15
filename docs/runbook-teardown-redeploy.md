@@ -1,8 +1,8 @@
 # Runbook : arrêt et redéploiement de l'environnement Azure
 
 Environnement de démonstration : groupe de ressources `rg-marso-dev-99ff`, région `francecentral`, 24 ressources (inventaire du 15/12/2026).
-Le tag [`v1.1`](https://github.com/zz75da/azurobotics/releases/tag/v1.1) fige l'application telle qu'elle tournait (image `robotics-demo:d66f44e…`).
-Le pipeline Azure ML et la recherche de procédures ont été fusionnés juste après, dans la PR #42 : leurs fichiers Bicep sont dans `main` à partir du commit `5a2e90f`.
+Le tag [`v1.2`](https://github.com/zz75da/azurobotics/releases/tag/v1.2) fige l'architecture complète : socle, MLflow, Grafana, Evidently, alertes, pipeline Azure ML et recherche de procédures. C'est le point de départ du redéploiement.
+Le tag [`v1.1`](https://github.com/zz75da/azurobotics/releases/tag/v1.1) fige l'application telle qu'elle tournait (image `robotics-demo:d66f44e…`), avant la fusion d'Azure ML et de la recherche (PR #42).
 
 Les commandes sont écrites pour Git Bash. Dans Git Bash, préfixez les commandes `az` qui contiennent des chemins `/subscriptions/...` par `MSYS_NO_PATHCONV=1`.
 
@@ -62,11 +62,11 @@ Le groupe `rg-z.zeghoud-2073` (vide, aucune ressource) ne fait pas partie du pro
 
 ---
 
-## 2. Redéploiement depuis `v1.1`
+## 2. Redéploiement depuis `v1.2`
 
 ### 2.1 Prérequis
 
-1. **Code** : `git switch --detach v1.1` pour l'application et le socle, puis `main` (≥ `5a2e90f`) pour `infra/azureml*.bicep`, `infra/search*.bicep`, `infra/budget.bicep`, `ml/` et `search/`.
+1. **Code** : `git switch --detach v1.2` (tout est inclus : application, socle, `infra/azureml*.bicep`, `infra/search*.bicep`, `infra/budget.bicep`, `ml/` et `search/`).
 2. **Inscription Entra pour Easy Auth** (si supprimée) : une application web avec, pour chaque Container App exposée,
    l'URI de redirection `https://<fqdn>/.auth/login/aad/callback` (robotics, mlflow, evidently, grafana). Les FQDN ne sont connus qu'après le déploiement de l'environnement : ajouter les URI à la fin.
    Créer un secret client et le déposer dans le Key Vault sous le nom **`entra-client-secret`** (ligne `az keyvault secret set` en 2.2).
@@ -85,11 +85,11 @@ Suivre « Ordre de déploiement » du README pour le socle, MLflow, Grafana, Evi
 
 ```bash
 RG=rg-marso-dev-99ff
-# Socle (portée abonnement). L'application déployée s'appelait ca-robotics-dev-99ff ;
-# main.parameters.json contient ca-marso-dev-99ff (première application d'essai, restée en image d'attente).
+# Socle (portée abonnement). main.parameters.json désigne l'application réelle, ca-robotics-dev-99ff
+# (corrigé dans v1.2 ; ca-marso-dev-99ff était la première application d'essai, restée en image d'attente).
 az deployment sub create --location francecentral --template-file infra/main.bicep \
   --parameters infra/main.parameters.json --parameters tenantId=<tenant-id> \
-  deployerObjectId=$(az ad signed-in-user show --query id -o tsv) containerAppName=ca-robotics-dev-99ff
+  deployerObjectId=$(az ad signed-in-user show --query id -o tsv)
 
 az keyvault secret set --vault-name kv-marso-dev-99ff --name entra-client-secret --value <secret>
 
