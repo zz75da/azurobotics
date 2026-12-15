@@ -3,6 +3,13 @@
 [![CI](https://github.com/zz75da/azurobotics/actions/workflows/ci.yml/badge.svg)](https://github.com/zz75da/azurobotics/actions/workflows/ci.yml)
 [![Deploy](https://github.com/zz75da/azurobotics/actions/workflows/deploy.yml/badge.svg)](https://github.com/zz75da/azurobotics/actions/workflows/deploy.yml)
 
+## Statut du projet
+
+- **Décembre 2026 : l'environnement Azure de démonstration est en cours d'arrêt** pour supprimer ses coûts (environ 5 €/mois, surtout le registre de conteneurs). Les workflows `Deploy` et `Retrain` sont désactivés.
+- L'architecture complète est **redéployable à l'identique** depuis le tag [`v1.1`](https://github.com/zz75da/azurobotics/releases/tag/v1.1) : voir le [runbook d'arrêt et de redéploiement](docs/runbook-teardown-redeploy.md). L'historique MLflow, le modèle de référence Azure ML et les métadonnées des ressources sont sauvegardés hors du dépôt.
+- Des **vidéos de démonstration** en français et en anglais montrent l'environnement en fonctionnement : TODO(Zobir).
+- Ce qui n'a pas été réalisé est listé dans [Non réalisé](#non-réalisé).
+
 Plateforme d'exploration de télémétrie robot, de détection d'anomalies et d'anonymisation vidéo, **déployée sur Azure Container Apps** et décrite entièrement en **Bicep** (Infrastructure as Code). Le dépôt couvre le cycle MLOps de bout en bout : entraînement et promotion de modèles, suivi des expériences dans **MLflow**, détection de dérive avec **Evidently**, supervision **Azure Monitor / Log Analytics** dans **Grafana**, et livraison continue par **GitHub Actions** avec une connexion **OIDC sans secret**.
 
 Toutes les applications Azure sont protégées par **Microsoft Entra ID** (Easy Auth), récupèrent leurs secrets dans **Key Vault** par **identité managée** et descendent à **zéro réplica** quand elles ne servent pas. Le même code tourne aussi entièrement en local sur Windows (voir [Mode local](#mode-local-windows)).
@@ -218,7 +225,18 @@ Chaque image applicative est taguée par le SHA du commit et chaque révision re
 - **Stockage applicatif éphémère** : SQLite (`data/`) vit dans le conteneur. Le registre local des modèles et l'historique des pipelines sont **perdus à chaque redéploiement ou redémarrage** ; seuls MLflow et les snapshots Evidently, sur Azure Files, persistent. Une exécution interrompue est marquée en échec au redémarrage.
 - **Un seul réplica** par conception : l'ordonnanceur et les pipelines s'exécutent dans un seul processus, sans exécution distribuée.
 - MLflow utilise un store fichier, adapté à un environnement de démonstration, pas à une équipe nombreuse.
-- Pour éviter les coûts, supprimer le groupe de ressources : `az group delete -n <resource-group>`.
+- Pour éviter les coûts, supprimer le groupe de ressources, après sauvegarde : voir le [runbook d'arrêt et de redéploiement](docs/runbook-teardown-redeploy.md).
+
+**Coûts mesurés** (Azure Cost Management, relevés en déc. 2026) :
+
+| Période | Total | Détail |
+| --- | --- | --- |
+| Novembre 2026 | **6,05 €** | Container Registry 4,99 € · Storage 0,84 € · Azure ML (calcul) 0,17 € · Key Vault 0,03 € · réseau virtuel 0,01 € |
+| 1er–13 décembre 2026 | **2,28 €** | |
+| Rythme avant arrêt | ~5,30 €/mois | presque entièrement le Container Registry |
+| Après arrêt | **0 €** | groupe de ressources supprimé |
+
+Le registre de conteneurs représente 82 % du coût de novembre (4,99 € sur 6,05 €). Les Container Apps, le cluster Azure ML et Azure AI Search (niveau Free) ne coûtent presque rien au repos, car ils descendent à zéro.
 
 ## Azure Machine Learning et recherche de procédures
 
@@ -302,6 +320,11 @@ ContainerAppConsoleLogs
 Coût du groupe de ressources au 19/11/2026 : **3,31 €** depuis le début du mois (Container Registry 2,90 €, stockage 0,40 €, Key Vault 0,02 € ; les données de coût ont environ un jour de retard). Une alerte budgétaire (`infra/budget.bicep`) prévient à 50 % et 100 % de **10 €/mois**. Azure AI Search Free : 0 € ; le cluster et les Container Apps descendent à zéro.
 
 `scripts/teardown_azureml_search.sh` supprime uniquement ce qui a été ajouté pour Azure ML et la recherche (et purge les deux secrets `search-*`), sans toucher à l'application ni à ses données.
+
+### Non réalisé
+
+- **Workflow GitHub Actions de réentraînement via Azure ML** : non construit ; `retrain.yml` réentraîne toujours dans le conteneur de l'application, et le pipeline Azure ML se lance à la main avec `ml/submit_pipeline.py`.
+- **Chargement par l'application du modèle enregistré dans Azure ML** : non construit ; l'application utilise son propre registre local et MLflow, pas `robot-telemetry-anomaly`.
 
 ---
 
