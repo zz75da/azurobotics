@@ -8,3 +8,8 @@ data/
 logs/
 downloads/
 .copilot-azure/
+
+# Local-only files (session settings, prompts)
+.claude/settings.local.json
+claude-settings.local.json
+prompt_claude_code_azurobotics.md
