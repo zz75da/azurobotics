@@ -3,6 +3,6 @@ fastapi==0.165.0
 uvicorn==0.54.0
 onnxruntime==1.32.0
 tokenizers==0.23.3
-huggingface_hub==2.4.0
+huggingface_hub==2.8.0
 numpy==2.5.5
 azure-search-documents==12.1.0
