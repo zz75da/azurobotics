@@ -1,4 +1,4 @@
-FROM grafana/grafana:13.3.0
+FROM grafana/grafana:13.4.1
 
 ENV GF_AUTH_ANONYMOUS_ENABLED=true \
     GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer \
